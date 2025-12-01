@@ -1,0 +1,13 @@
+import api from './api'
+
+export const scanService = {
+  // Scan ticket for exit
+  scanKeluar(data) {
+    return api.post('/scan/keluar', data)
+  },
+
+  // Validate ticket code
+  validateTiket(kode) {
+    return api.get(`/scan/validate/${kode}`)
+  }
+}

@@ -1,0 +1,77 @@
+<template>
+  <div class="fixed inset-y-0 left-0 w-64 bg-white shadow-md z-10">
+    <div class="flex flex-col h-full">
+      <!-- Logo -->
+      <div class="flex items-center justify-center h-16 border-b">
+        <h2 class="text-lg font-semibold text-gray-800">Menu Utama</h2>
+      </div>
+      
+      <!-- Navigation -->
+      <nav class="flex-1 px-2 py-4 space-y-1 overflow-y-auto">
+        <router-link 
+          v-for="item in navigationItems" 
+          :key="item.name"
+          :to="item.href"
+          class="flex items-center px-4 py-2 text-sm font-medium rounded-md transition-colors"
+          :class="[
+            $route.path === item.href 
+              ? 'bg-indigo-100 text-indigo-700' 
+              : 'text-gray-600 hover:bg-gray-100'
+          ]"
+        >
+          <component :is="item.icon" class="w-5 h-5 mr-3" />
+          {{ item.name }}
+        </router-link>
+      </nav>
+      
+      <!-- User info -->
+      <div class="p-4 border-t">
+        <div class="flex items-center">
+          <div class="flex-shrink-0">
+            <div class="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center">
+              <span class="text-indigo-800 font-medium">{{ userInitials }}</span>
+            </div>
+          </div>
+          <div class="ml-3 overflow-hidden">
+            <p class="text-sm font-medium text-gray-900">{{ user?.nama_lengkap }}</p>
+            <p class="text-xs text-gray-500 capitalize">{{ user?.role }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, computed } from 'vue'
+import { useAuthStore } from '@/stores/auth'
+
+// Import icons
+import { 
+  HomeIcon, 
+  TicketIcon, 
+  QrCodeIcon, 
+  ChartBarIcon, 
+  DocumentTextIcon,
+  ArrowRightOnRectangleIcon
+} from '@heroicons/vue/24/outline'
+
+const authStore = useAuthStore()
+const user = computed(() => authStore.user)
+
+const userInitials = computed(() => {
+  if (!user.value?.nama_lengkap) return '?'
+  return user.value.nama_lengkap.split(' ').map(n => n[0]).join('').toUpperCase()
+})
+
+const navigationItems = [
+  { name: 'Dashboard', href: '/dashboard', icon: HomeIcon },
+  { name: 'Buat Tiket', href: '/buat-tiket', icon: TicketIcon },
+  { name: 'Daftar Tiket', href: '/daftar-tiket', icon: DocumentTextIcon },
+  { name: 'Scan QR', href: '/scan', icon: QrCodeIcon },
+  { name: 'Laporan', href: '/laporan', icon: ChartBarIcon },
+  { name: 'Log Scan', href: '/log-scan', icon: DocumentTextIcon },
+]
+
+// Logout functionality is handled in Navbar component
+</script>

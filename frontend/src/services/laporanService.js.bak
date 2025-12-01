@@ -1,0 +1,21 @@
+import api from './api'
+
+export const laporanService = {
+  // Get financial report
+  pendapatan(params) {
+    return api.get('/laporan/pendapatan', { params })
+  },
+
+  // Get chart data
+  chartData(params) {
+    return api.get('/laporan/chart-data', { params })
+  },
+
+  // Export report
+  export(params, format = 'excel') {
+    return api.get('/laporan/export', { 
+      params: { ...params, format },
+      responseType: 'blob'
+    })
+  }
+}

@@ -1,0 +1,150 @@
+<template>
+  <div class="bg-white shadow rounded-lg p-6">
+    <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">Scan QR Code Tiket</h3>
+    
+    <div v-if="!isScanning" class="text-center">
+      <button
+        @click="startScanning"
+        class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+      >
+        Mulai Scan
+      </button>
+    </div>
+    
+    <div v-else class="relative">
+      <div class="qr-frame rounded-lg overflow-hidden">
+        <!-- QR Scanner component would go here in a real implementation -->
+        <div class="bg-gray-200 border-2 border-dashed rounded-xl w-full h-96 flex items-center justify-center">
+          <p class="text-gray-500">Area Scan QR Code</p>
+        </div>
+      </div>
+      
+      <button
+        @click="stopScanning"
+        class="mt-4 inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md shadow-sm text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+      >
+        Berhenti Scan
+      </button>
+    </div>
+    
+    <!-- Result display -->
+    <div v-if="scanResult" class="mt-6 p-4 bg-gray-50 rounded-lg">
+      <h4 class="font-medium text-gray-900">Hasil Scan:</h4>
+      <div class="mt-2 grid grid-cols-1 gap-2">
+        <div class="flex justify-between">
+          <span class="text-gray-600">Kode Tiket:</span>
+          <span class="font-medium">{{ scanResult.kode_tiket }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-600">Loket:</span>
+          <span class="font-medium">{{ scanResult.loket === 'A' ? 'Parkir' : 'Wisata' }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-600">Status:</span>
+          <span 
+            class="px-2 py-1 text-xs font-semibold rounded-full"
+            :class="statusClass(scanResult.status)"
+          >
+            {{ scanResult.status }}
+          </span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-600">Jenis Tiket:</span>
+          <span class="font-medium">{{ scanResult.jenis_tiket?.nama_jenis }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-600">Total Bayar:</span>
+          <span class="font-medium">Rp {{ formatCurrency(scanResult.total_bayar) }}</span>
+        </div>
+      </div>
+      
+      <div class="mt-4 flex space-x-3">
+        <button
+          @click="processExit"
+          :disabled="scanResult.status !== 'aktif'"
+          class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+          :class="{'opacity-50 cursor-not-allowed': scanResult.status !== 'aktif'}"
+        >
+          Proses Keluar
+        </button>
+        <button
+          @click="resetScan"
+          class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+        >
+          Scan Lagi
+        </button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref } from 'vue'
+
+const isScanning = ref(false)
+const scanResult = ref(null)
+
+const startScanning = () => {
+  isScanning.value = true
+  // In a real implementation, this would initialize the camera and QR scanner
+}
+
+const stopScanning = () => {
+  isScanning.value = false
+  // In a real implementation, this would stop the camera and QR scanner
+}
+
+const resetScan = () => {
+  scanResult.value = null
+  isScanning.value = false
+}
+
+const processExit = async () => {
+  // In a real implementation, this would call the API to process the exit
+  console.log('Processing exit for ticket:', scanResult.value.kode_tiket)
+  // After processing, reset the scan
+  setTimeout(() => {
+    resetScan()
+  }, 2000)
+}
+
+const statusClass = (status) => {
+  switch(status) {
+    case 'aktif':
+      return 'bg-green-100 text-green-800'
+    case 'keluar':
+      return 'bg-gray-100 text-gray-800'
+    case 'expired':
+      return 'bg-red-100 text-red-800'
+    default:
+      return 'bg-gray-100 text-gray-800'
+  }
+}
+
+const formatCurrency = (value) => {
+  if (!value) return '0'
+  return value.toLocaleString('id-ID')
+}
+
+// Simulate scanning result for demonstration
+const simulateScan = () => {
+  scanResult.value = {
+    id: 1,
+    kode_tiket: 'A202508120001',
+    loket: 'A',
+    status: 'aktif',
+    jenis_tiket: {
+      nama_jenis: 'Parkir Motor'
+    },
+    total_bayar: 3000,
+    denda: 0
+  }
+}
+
+// For demo purposes only
+setTimeout(() => {
+  if (isScanning.value) {
+    simulateScan()
+  }
+}, 3000)
+</script>
